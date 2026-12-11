@@ -1,0 +1,29 @@
+Hello World                             
+
+
+VIT                                     
+VIIT                                    
+NOT SAME                                
+
+
+VIT                                     
+VIIT                                    
+NOT SAME                                
+Error: Invalid instruction fetch
+
+
+Hello World                             
+
+
+Error: Invalid opcode 'XD' (PI=1)
+Error: Invalid opcode (PI=1)
+
+
+Error: Invalid operand in 'GDaa' (PI=2)
+Error: Invalid operand (PI=2)
+
+
+NOT IN EXISTANCE                       
+SOHAM  IS NOT IN EXISTANCE             
+
+
