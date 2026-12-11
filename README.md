@@ -1,4 +1,4 @@
-# MOS Phase 3: Demand Paging with LRU Replacement
+#  Demand Paging with LRU Replacement
 
 A C simulator for a multiprogramming OS's memory manager. It reads jobs from a
 text file and runs them with demand paging and LRU page replacement.
