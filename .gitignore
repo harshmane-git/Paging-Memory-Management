@@ -1,1 +1,3 @@
 paging\n*.o\n
+job_output\n .txt\n
+output\* 
