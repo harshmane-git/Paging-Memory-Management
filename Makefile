@@ -1,8 +1,9 @@
 CC     = gcc
 CFLAGS = -Wall -g -Iinclude
 SRC    = $(wildcard src/*.c)
+HDR    = $(wildcard include/*.h)
 
-paging: $(SRC)
+paging: $(SRC) $(HDR)
 	$(CC) $(CFLAGS) $(SRC) -o paging
 
 clean:

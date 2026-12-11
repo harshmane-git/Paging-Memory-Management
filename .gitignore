@@ -1,3 +1,3 @@
-paging\n*.o\n
-job_output\n .txt\n
-output\* 
+paging
+*.o
+output/job_output.txt

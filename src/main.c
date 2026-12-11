@@ -12,14 +12,17 @@
 void readJobFile(char *filename) {
 
     FILE *fp = fopen(filename, "r");
-    if (!fp) exit(1);
+    if (!fp) {
+        perror(filename);
+        exit(1);
+    }
 
     char line[MAX_LINE_LEN];
     int  readingData = 0;
 
     while (fgets(line, sizeof(line), fp)) {
 
-        line[strcspn(line, "\n")] = '\0';
+        line[strcspn(line, "\r\n")] = '\0';      // handles LF and CRLF
 
         // $AMJ — start of new job
         if (strncmp(line, "$AMJ", 4) == 0) {
@@ -28,12 +31,9 @@ void readJobFile(char *filename) {
             initMemory();
             readingData = 0;
 
-            int jobId;
+            int jobId = 0;
             sscanf(line + 4, "%4d", &jobId);
             resetStats(jobId);
-
-            FILE *out = fopen(outputFileName, "a");
-            fclose(out);
         }
 
         // $DTA — start of data section
@@ -49,12 +49,20 @@ void readJobFile(char *filename) {
             printStats();
 
             FILE *out = fopen(outputFileName, "a");
-            fprintf(out, "\n\n");
-            fclose(out);
+            if (out) {
+                fprintf(out, "\n\n");
+                fclose(out);
+            } else {
+                perror(outputFileName);
+            }
         }
 
         // DATA lines
         else if (readingData) {
+            if (dataCount >= MAX_DATA_LINES) {
+                fprintf(stderr, "Warning: too many data lines, ignoring: %s\n", line);
+                continue;
+            }
             strncpy(dataBuffer[dataCount], line, MAX_LINE_LEN - 1);
             dataBuffer[dataCount][MAX_LINE_LEN - 1] = '\0';
             dataCount++;
@@ -67,10 +75,15 @@ void readJobFile(char *filename) {
 
             while (i < len) {
 
+                if (secMemPointer >= SEC_MEM_SIZE) {
+                    fprintf(stderr, "Error: secondary memory full, "
+                                    "program truncated\n");
+                    break;
+                }
+
                 char instr[INSTR_SIZE + 1] = {0};
 
                 if (line[i] == 'H') {
-                    memset(instr, '\0', INSTR_SIZE + 1);
                     instr[0] = 'H';
                     i++;
                 } else {
@@ -92,10 +105,17 @@ void readJobFile(char *filename) {
 
 int main(int argc, char *argv[]) {
 
-    if (argc < 2) return 1;
+    if (argc < 2) {
+        fprintf(stderr, "Usage: %s <job_file>\n", argv[0]);
+        return 1;
+    }
 
-    // clear output file once at start
-    FILE *out = fopen("job_output.txt", "w");
+    // clear output file once at start; jobs then append
+    FILE *out = fopen(outputFileName, "w");
+    if (!out) {
+        perror(outputFileName);
+        return 1;
+    }
     fclose(out);
 
     readJobFile(argv[1]);
